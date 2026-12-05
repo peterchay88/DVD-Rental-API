@@ -3,20 +3,23 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response, status, Query
 
-from app.schemas.film_read import FilmRead
-from app.repositories.film_repository import FilmRepository, get_fil_repository
+from app.schemas import (
+    FilmByActorID,
+    FilmRead
+)
+from app.repositories.film_repository import FilmRepository, get_film_repository
 from app.schemas.json_data import JsonData
-from app.schemas.json_error import JsonError
+from app.schemas.json_error import JsonError, T
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-film_dependency = Annotated[FilmRepository, Depends(get_fil_repository)]
+film_repository_dependency = Annotated[FilmRepository, Depends(get_film_repository)]
 
 
 @router.get("/film", tags=["films"])
 async def get_film_by_id(
-    film_repo: film_dependency,
+    film_repo: film_repository_dependency,
     response: Response = None,
     film_id: int = Query(..., description="The ID of the film to retrieve"),
 ) -> JsonError[str] | JsonData[FilmRead]:
@@ -39,25 +42,35 @@ async def get_film_by_id(
 
 @router.get("/films", tags=["films"])
 async def get_films(
-    film_repo: film_dependency,
+    film_repo: film_repository_dependency,
     response: Response = None,
+    actor_id: Annotated[int, "Actor ID"] = Query(None, description="Get films by actor ID"),
     limit: int = Query(0, description="The number of films to return.")
-) -> JsonError[str] | JsonData[FilmRead]:
+) -> JsonError[T] | JsonData[FilmByActorID | FilmRead]:
     """
     Endpoint to retrieve a list of films.
     Args:
         film_repo (FilmRepository): The film repository, injected by FastAPI's dependency system.
         response (Response): Response object that stores the response from the API.
+        actor_id: Annotated[int] = Query(None, description="Get films by actor ID")
         limit (int, optional): The number of rows to limit
 
     Returns:
         JsonError[str] | JsonData[FilmRead]: _description_
     """
-    rows = await film_repo.get_films(limit)
-    
+    if not actor_id:
+        rows = await film_repo.get_films(limit)
+    else:
+        rows = await film_repo.get_films_by_actor_id(actor_id)
+
     if not rows:
         response.status_code = status.HTTP_404_NOT_FOUND
         return JsonError(error={"message": "No films returned"})
-    
-    films = [FilmRead.model_validate(row) for row in rows]
+
+    if not actor_id:
+        films = [FilmRead.model_validate(row) for row in rows]
+    else:
+        films = [FilmByActorID.model_validate(row) for row in rows]
+
     return JsonData(data=films)
+
