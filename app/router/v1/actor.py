@@ -11,22 +11,22 @@ from app.schemas.json_error import JsonError
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-actor_dependency = Annotated[ActorsRepository, Depends(get_actors_repository)]
+actor_repository_dependency = Annotated[ActorsRepository, Depends(get_actors_repository)]
 
 
 @router.get("/actors", tags=["actors"])
 async def get_actors(
-        repo: actor_dependency,
+        actor_repo: actor_repository_dependency,
         limit: int | None = Query(default=None, ge=1, description="Must be >= 1")
 ) -> JsonData[ActorRead]:
     """
     Endpoint to retrieve a list of actors from the database.
 
     Args:
-        repo (ActorsRepository): The actors repository, injected by FastAPI's dependency system.
+        actor_repo (ActorsRepository): The actors repository, injected by FastAPI's dependency system.
         limit (int, optional): Maximum number of actors to return.
     """
-    rows = await repo.get_all_actors(limit=limit)
+    rows = await actor_repo.get_all_actors(limit=limit)
     actor = [ActorRead.model_validate(row) for row in rows]
 
     return JsonData(data=actor)
@@ -35,7 +35,7 @@ async def get_actors(
 @router.get("/actors/{actor_id}", tags=["actors"])
 async def get_actor_by_id(
         actor_id: int,
-        repo: actor_dependency,
+        actor_repo: actor_repository_dependency,
         response: Response
 ) -> JsonError[str] | JsonData[ActorRead]:
     """
@@ -43,10 +43,10 @@ async def get_actor_by_id(
 
     Args:
         actor_id (int): The ID of the actor to retrieve.
-        repo (ActorsRepository): The actors repository, injected by FastAPI's dependency system.
+        actor_repo (ActorsRepository): The actors repository, injected by FastAPI's dependency system.
         response (Response): Response object that stores the response from the API.
     """
-    row = await repo.get_actor_by_id(actor_id=actor_id)
+    row = await actor_repo.get_actor_by_id(actor_id=actor_id)
 
     if row is None:
         response.status_code = status.HTTP_404_NOT_FOUND

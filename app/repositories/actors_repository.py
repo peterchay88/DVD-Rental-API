@@ -11,6 +11,7 @@ class ActorsRepository:
     def __init__(self, db: AsyncSession):
         self.db = db
         self.actor_table = ActorTable
+        self.film_actor_table = None  # Placeholder for the FilmActorTable, if needed
 
     async def get_all_actors(
             self,
