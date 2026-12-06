@@ -1,9 +1,18 @@
+import logging
+
 from fastapi import Depends
 
 from app.repositories import (
     get_film_repository,
     FilmRepository
 )
+from app.schemas import (
+    FilmByActorID,
+    FilmByActorIDMovie
+)
+
+logger = logging.getLogger(__name__)
+
 
 class FilmService:
 
@@ -13,8 +22,35 @@ class FilmService:
     ):
         self.film_repository = film_repository
 
-    async def get_films_by_actor_id(self, actor_id: int):
-        return await self.film_repository.get_films_by_actor_id(actor_id)
+    async def get_films_by_actor_id(
+            self,
+            actor_id: int
+    ) -> FilmByActorID | None:
+        """
+        Gets the films associated with a specific actor by their ID.
+        Args:
+            actor_id: Actor ID to query for associated films.
+
+        Returns:
+            A sequence of FilmTable instances associated with the given actor ID, or None if no films are found.
+
+        """
+        db_results = await self.film_repository.get_films_by_actor_id(actor_id)
+
+        if not db_results:
+            logger.warning("No films found for actor_id=%s", actor_id)
+            return None
+
+        actor_name = f"{db_results[0].actor.first_name} {db_results[0].actor.last_name}"
+        movies = [FilmByActorIDMovie.model_validate(row) for row in db_results]
+
+        film_by_actor_id = FilmByActorID(
+            actor_id=actor_id,
+            actor_name=actor_name,
+            movies=movies
+        )
+
+        return film_by_actor_id
 
 
 def get_film_service(
