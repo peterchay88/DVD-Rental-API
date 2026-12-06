@@ -75,6 +75,7 @@ class FilmRepository:
         logger.info(f"Getting films by actor ID: {actor_id}")
         query = (
             select(
+                ActorTable.actor_id,
                 ActorTable.first_name,
                 ActorTable.last_name,
                 FilmTable.film_id,
