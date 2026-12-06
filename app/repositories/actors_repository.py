@@ -10,8 +10,6 @@ class ActorsRepository:
 
     def __init__(self, db: AsyncSession):
         self.db = db
-        self.actor_table = ActorTable
-        self.film_actor_table = None  # Placeholder for the FilmActorTable, if needed
 
     async def get_all_actors(
             self,
@@ -24,21 +22,24 @@ class ActorsRepository:
             limit (int, optional): Maximum number of actors to return.
 
         Returns:
-            list[Actor]: A list of Actor model instances.
+            list[ActorTable] | None: A list of ActorTable model instances.
         """
         if limit is not None and limit <= 0:
             raise ValueError("Limit must be a positive integer.")
 
-        query = select(self.actor_table)
+        query = select(ActorTable)
         if limit is not None:
-            query = query.order_by(self.actor_table.actor_id).limit(limit)
+            query = query.order_by(ActorTable.actor_id).limit(limit)
         result = await self.db.execute(query)
         actors = result.scalars().all()
 
         return actors
 
 
-    async def get_actor_by_id(self, actor_id: int):
+    async def get_actor_by_id(
+            self,
+            actor_id: int
+    ) -> ActorTable | None:
         """
         Retrieve an actor by their ID.
 
@@ -46,9 +47,9 @@ class ActorsRepository:
             actor_id (int): The ID of the actor to retrieve.
 
         Returns:
-            Actor | None: The Actor instance if found, otherwise None.
+            ActorTable | None: The ActorTable instance if found, otherwise None.
         """
-        query = select(self.actor_table).where(self.actor_table.actor_id == actor_id)
+        query = select(ActorTable).where(ActorTable.actor_id == actor_id)
         result = await self.db.execute(query)
         return result.scalar_one_or_none()
 
