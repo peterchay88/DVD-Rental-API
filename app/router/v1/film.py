@@ -75,12 +75,11 @@ async def get_films(
     return JsonData(data=films)
 
 
-@router.get("/films-by-actor-id/{actor_id}", tags=["films"])
+@router.get("/films-by-actors", tags=["films"])
 async def get_films_by_actor_id(
-    actor_id: int,
     film_service: film_service_dependency,
+    actor_id: Annotated[int, "Actor ID"] = Query(None, description="Get films by actor ID"),
     response: Response = None,
-    # actor_id: Annotated[int, "Actor ID"] = Query(None, description="Get films by actor ID"),
 ) -> JsonError[str] | JsonData[FilmByActorID]:
     """
     Endpoint to retrieve films associated with a specific actor by their ID.
