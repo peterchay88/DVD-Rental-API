@@ -9,12 +9,20 @@ from app.schemas import (
 )
 from app.repositories.film_repository import FilmRepository, get_film_repository
 from app.schemas.json_data import JsonData
-from app.schemas.json_error import JsonError, T
+from app.schemas.json_error import (
+    JsonError,
+    T
+)
+from app.services import (
+    FilmService,
+    get_film_service
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
 film_repository_dependency = Annotated[FilmRepository, Depends(get_film_repository)]
+film_service_dependency = Annotated[FilmService, Depends(get_film_service)]
 
 
 @router.get("/film", tags=["films"])
@@ -73,4 +81,9 @@ async def get_films(
         films = [FilmByActorID.model_validate(row) for row in rows]
 
     return JsonData(data=films)
+
+
+@router.get("/films-by-actor-id", tags=["films"])
+async def get_films_by_actor_id():
+    pass
 
