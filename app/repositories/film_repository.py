@@ -18,14 +18,11 @@ class FilmRepository:
     
     def __init__(self, db: AsyncSession):
         self.db = db
-        self.actor_table = ActorTable
-        self.film_actor_table = FilmActorTable
-        self.film_table = FilmTable
         
     async def get_film_by_id(
         self, 
         film_id: int
-        ) -> FilmTable | None:
+    ) -> FilmTable | None:
         """
         Retrieve a film by its ID.
 
@@ -33,9 +30,9 @@ class FilmRepository:
             film_id (int): The ID of the film to retrieve.
 
         Returns:
-            Film | None: The Film instance if found, otherwise None.
+            FilmTable | None: The FilmTable instance if found, otherwise None.
         """
-        query = select(self.film_table).where(self.film_table.film_id == film_id)
+        query = select(FilmTable).where(FilmTable.film_id == film_id)
         result = await self.db.execute(query)
         return result.scalar_one_or_none()
     
@@ -53,10 +50,10 @@ class FilmRepository:
                     raise ValueError("Limit must be a positive integer.")
                 
         if limit == 0:
-            query = select(self.film_table).order_by("film_id")
+            query = select(FilmTable).order_by("film_id")
         else:
             query = (
-                select(self.film_table)
+                select(FilmTable)
                     .limit(limit)
                     .order_by("film_id"))
         
@@ -78,20 +75,20 @@ class FilmRepository:
         logger.info(f"Getting films by actor ID: {actor_id}")
         query = (
             select(
-                self.actor_table.first_name,
-                self.actor_table.last_name,
-                self.film_table.film_id,
-                self.film_table.title,
-                self.film_table.description
+                ActorTable.first_name,
+                ActorTable.last_name,
+                FilmTable.film_id,
+                FilmTable.title,
+                FilmTable.description
             ).join(
-                self.film_actor_table,
-                self.film_table.film_id == self.film_actor_table.film_id
+                FilmActorTable,
+                FilmTable.film_id == FilmActorTable.film_id
             )
             .join(
-                self.actor_table,
-                self.actor_table.actor_id == self.film_actor_table.actor_id
+                ActorTable,
+                ActorTable.actor_id == FilmActorTable.actor_id
             )
-            .where(self.actor_table.actor_id == actor_id))
+            .where(ActorTable.actor_id == actor_id))
 
         result = await self.db.execute(query)
         return result.all()
