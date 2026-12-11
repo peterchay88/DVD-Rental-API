@@ -9,12 +9,20 @@ from app.schemas import (
 )
 from app.repositories.film_repository import FilmRepository, get_film_repository
 from app.schemas.json_data import JsonData
-from app.schemas.json_error import JsonError, T
+from app.schemas.json_error import (
+    JsonError,
+    T
+)
+from app.services import (
+    FilmService,
+    get_film_service
+)
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
 film_repository_dependency = Annotated[FilmRepository, Depends(get_film_repository)]
+film_service_dependency = Annotated[FilmService, Depends(get_film_service)]
 
 
 @router.get("/film", tags=["films"])
@@ -44,33 +52,55 @@ async def get_film_by_id(
 async def get_films(
     film_repo: film_repository_dependency,
     response: Response = None,
-    actor_id: Annotated[int, "Actor ID"] = Query(None, description="Get films by actor ID"),
     limit: int = Query(0, description="The number of films to return.")
-) -> JsonError[T] | JsonData[FilmByActorID | FilmRead]:
+) -> JsonError[T] | JsonData[FilmRead]:
     """
     Endpoint to retrieve a list of films.
     Args:
         film_repo (FilmRepository): The film repository, injected by FastAPI's dependency system.
         response (Response): Response object that stores the response from the API.
-        actor_id: Annotated[int] = Query(None, description="Get films by actor ID")
         limit (int, optional): The number of rows to limit
 
     Returns:
         JsonError[str] | JsonData[FilmRead]: _description_
     """
-    if not actor_id:
-        rows = await film_repo.get_films(limit)
-    else:
-        rows = await film_repo.get_films_by_actor_id(actor_id)
+    rows = await film_repo.get_films(limit)
 
     if not rows:
         response.status_code = status.HTTP_404_NOT_FOUND
         return JsonError(error={"message": "No films returned"})
 
-    if not actor_id:
-        films = [FilmRead.model_validate(row) for row in rows]
-    else:
-        films = [FilmByActorID.model_validate(row) for row in rows]
+    films = [FilmRead.model_validate(row) for row in rows]
 
     return JsonData(data=films)
+
+
+@router.get("/films-by-actors", tags=["films"])
+async def get_films_by_actor_id(
+    film_service: film_service_dependency,
+    actor_id: Annotated[int, "Actor ID"] = Query(..., description="Get films by actor ID"),
+    response: Response = None,
+) -> JsonError[str] | JsonData[FilmByActorID]:
+    """
+    Endpoint to retrieve films associated with a specific actor by their ID.
+    Args:
+        actor_id: The ID of the actor to retrieve films for.
+        film_service: Instance of FilmService, injected by FastAPI's dependency system.
+        response: Response object that stores the response from the API.
+
+    Returns:
+        JsonError[str] | JsonData[FilmByActorID]: The result of the operation, either an error message or the data.
+    """
+    try:
+        film_by_actor_id = await film_service.get_films_by_actor_id(actor_id)
+    except ValueError as e:
+        logger.error("Error retrieving films for actor_id=%s: %s", actor_id, str(e))
+        response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return JsonError(error={"message": str(e)})
+
+    if not film_by_actor_id:
+        response.status_code = status.HTTP_404_NOT_FOUND
+        return JsonError(error={"message": f"No films found for actor_id={actor_id}"})
+
+    return JsonData(data=[film_by_actor_id])
 
