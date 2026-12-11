@@ -78,7 +78,7 @@ async def get_films(
 @router.get("/films-by-actors", tags=["films"])
 async def get_films_by_actor_id(
     film_service: film_service_dependency,
-    actor_id: Annotated[int, "Actor ID"] = Query(None, description="Get films by actor ID"),
+    actor_id: Annotated[int, "Actor ID"] = Query(..., description="Get films by actor ID"),
     response: Response = None,
 ) -> JsonError[str] | JsonData[FilmByActorID]:
     """
