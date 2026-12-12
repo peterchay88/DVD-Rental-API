@@ -1,31 +1,20 @@
+from __future__ import annotations
+
 import logging
 
 from fastapi import Depends
 
-from app.repositories import (
-    get_film_repository,
-    FilmRepository
-)
-from app.schemas import (
-    FilmByActorID,
-    FilmByActorIDMovie
-)
+from app.repositories import FilmRepository, get_film_repository
+from app.schemas import FilmByActorID, FilmByActorIDMovie
 
 logger = logging.getLogger(__name__)
 
 
 class FilmService:
-
-    def __init__(
-            self,
-            film_repository: FilmRepository
-    ):
+    def __init__(self, film_repository: FilmRepository):
         self.film_repository = film_repository
 
-    async def get_films_by_actor_id(
-            self,
-            actor_id: int
-    ) -> FilmByActorID | None:
+    async def get_films_by_actor_id(self, actor_id: int) -> FilmByActorID | None:
         """
         Gets the films associated with a specific actor by their ID.
         Args:
@@ -45,35 +34,40 @@ class FilmService:
             if row.actor_id != actor_id:
                 logger.error(
                     "Inconsistent actor_id in results: expected %s, got %s",
-                    actor_id, row.actor_id)
-                raise ValueError(f"Inconsistent actor_id in results: expected {actor_id}, got {row.actor_id}")
+                    actor_id,
+                    row.actor_id,
+                )
+                raise ValueError(
+                    f"Inconsistent actor_id in results: expected {actor_id}, got {row.actor_id}"
+                )
 
-            if (f"{row.first_name} {row.last_name}" !=
-                    f"{db_results[0].first_name} {db_results[0].last_name}"):
+            if (
+                f"{row.first_name} {row.last_name}"
+                != f"{db_results[0].first_name} {db_results[0].last_name}"
+            ):
                 logger.error(
                     "Inconsistent actor_name in results: expected %s, got %s",
                     f"{db_results[0].first_name} {db_results[0].last_name}",
-                    f"{row.first_name} {row.last_name}"
+                    f"{row.first_name} {row.last_name}",
                 )
                 raise ValueError(
                     f"Inconsistent actor_name in results: "
                     f"expected {db_results[0].first_name} {db_results[0].last_name}, "
-                    f"got {row.first_name} {row.last_name}")
+                    f"got {row.first_name} {row.last_name}"
+                )
 
         actor_name = f"{db_results[0].first_name} {db_results[0].last_name}"
         movies = [FilmByActorIDMovie.model_validate(row) for row in db_results]
 
         film_by_actor_id = FilmByActorID(
-            actor_id=actor_id,
-            actor_name=actor_name,
-            movies=movies
+            actor_id=actor_id, actor_name=actor_name, movies=movies
         )
 
         return film_by_actor_id
 
 
 def get_film_service(
-        film_repository: FilmRepository = Depends(get_film_repository)
+    film_repository: FilmRepository = Depends(get_film_repository),
 ) -> FilmService:
     """
     Factory function to get a FilmService instance using dependency injection.

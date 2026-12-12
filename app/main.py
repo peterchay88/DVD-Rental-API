@@ -1,34 +1,35 @@
-from contextlib import asynccontextmanager
 import logging.config
+from contextlib import asynccontextmanager
 
+import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-import uvicorn
 
 from app.db.session import engine
-from app.router.v1 import actor
-from app.router.v1 import film
+from app.router.v1 import actor, film
 
-logging.config.dictConfig({
-    "version": 1,
-    "disable_existing_loggers": False,
-    "formatters": {
-        "standard": {
-            "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
+logging.config.dictConfig(
+    {
+        "version": 1,
+        "disable_existing_loggers": False,
+        "formatters": {
+            "standard": {
+                "format": "%(asctime)s %(levelname)s %(name)s: %(message)s",
+            },
         },
-    },
-    "handlers": {
-        "console": {
-            "class": "logging.StreamHandler",
-            "formatter": "standard",
-            "stream": "ext://sys.stdout",
+        "handlers": {
+            "console": {
+                "class": "logging.StreamHandler",
+                "formatter": "standard",
+                "stream": "ext://sys.stdout",
+            },
         },
-    },
-    "root": {
-        "level": "INFO",
-        "handlers": ["console"],
-    },
-})
+        "root": {
+            "level": "INFO",
+            "handlers": ["console"],
+        },
+    }
+)
 
 
 @asynccontextmanager
@@ -55,5 +56,5 @@ app.add_middleware(
 )
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     uvicorn.run("app.main:app", host="127.0.0.1", port=8000, reload=True)

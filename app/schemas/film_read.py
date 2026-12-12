@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
@@ -17,7 +19,7 @@ class FilmRead(BaseModel):
     release_year: int | None
     language_id: int
     # Column name from table is language_id, but we want to use original_language_id in the schema
-    original_language_id: int | None = Field(default=None, alias="language_id") 
+    original_language_id: int | None = Field(default=None, alias="language_id")
     rental_duration: int
     rental_rate: float
     length: int | None

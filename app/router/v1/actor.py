@@ -1,7 +1,9 @@
-import logging
+from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Response, status, Query
+import logging
 from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, Response, status
 
 from app.repositories import ActorsRepository, get_actors_repository
 from app.schemas.actor_read import ActorRead
@@ -11,13 +13,15 @@ from app.schemas.json_error import JsonError
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-actor_repository_dependency = Annotated[ActorsRepository, Depends(get_actors_repository)]
+actor_repository_dependency = Annotated[
+    ActorsRepository, Depends(get_actors_repository)
+]
 
 
 @router.get("/actors", tags=["actors"])
 async def get_actors(
-        actor_repo: actor_repository_dependency,
-        limit: int | None = Query(default=None, ge=1, description="Must be >= 1")
+    actor_repo: actor_repository_dependency,
+    limit: int | None = Query(default=None, ge=1, description="Must be >= 1"),
 ) -> JsonData[ActorRead]:
     """
     Endpoint to retrieve a list of actors from the database.
@@ -34,9 +38,9 @@ async def get_actors(
 
 @router.get("/actors/{actor_id}", tags=["actors"])
 async def get_actor_by_id(
-        actor_id: int,
-        actor_repo: actor_repository_dependency,
-        response: Response
+    actor_id: int,
+    actor_repo: actor_repository_dependency,
+    response: Response
 ) -> JsonError[str] | JsonData[ActorRead]:
     """
     Endpoint to retrieve an actor by their ID.
@@ -51,10 +55,7 @@ async def get_actor_by_id(
     if row is None:
         response.status_code = status.HTTP_404_NOT_FOUND
         logger.error(f"Error fetching actor with ID: {actor_id}. Actor not found.")
-        return JsonError(error={
-            "message": f"Actor with ID: {actor_id} not found"
-        })
+        return JsonError(error={"message": f"Actor with ID: {actor_id} not found"})
 
     actor = [ActorRead.model_validate(row)]
     return JsonData(data=actor)
-
