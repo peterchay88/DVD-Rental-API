@@ -1,6 +1,6 @@
 [project]
 name = "dvd-rental"
-version = "0.1.0"
+version = "0.1.1"
 description = "Add your description here"
 authors = [
     { name = "Peter Chay", email = "peterchay88@gmail.com" }
@@ -16,3 +16,9 @@ dependencies = [
     "python-dotenv>=1.2.1",
     "uvicorn>=0.39.0",
 ]
+
+[tool.ruff.lint]
+ignore = ["N999"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends"]

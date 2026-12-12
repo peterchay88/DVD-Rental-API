@@ -1,22 +1,15 @@
+from __future__ import annotations
+
 import logging
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Response, status, Query
+from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.schemas import (
-    FilmByActorID,
-    FilmRead
-)
 from app.repositories.film_repository import FilmRepository, get_film_repository
+from app.schemas import FilmByActorID, FilmRead
 from app.schemas.json_data import JsonData
-from app.schemas.json_error import (
-    JsonError,
-    T
-)
-from app.services import (
-    FilmService,
-    get_film_service
-)
+from app.schemas.json_error import JsonError, T
+from app.services import FilmService, get_film_service
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -43,7 +36,7 @@ async def get_film_by_id(
     if not row:
         response.status_code = status.HTTP_404_NOT_FOUND
         return JsonError(error={"message": "Film not found"})
-    
+
     film = FilmRead.model_validate(row)
     return JsonData(data=[film])
 
@@ -52,7 +45,7 @@ async def get_film_by_id(
 async def get_films(
     film_repo: film_repository_dependency,
     response: Response = None,
-    limit: int = Query(0, description="The number of films to return.")
+    limit: int = Query(0, description="The number of films to return."),
 ) -> JsonError[T] | JsonData[FilmRead]:
     """
     Endpoint to retrieve a list of films.
@@ -78,7 +71,9 @@ async def get_films(
 @router.get("/films-by-actors", tags=["films"])
 async def get_films_by_actor_id(
     film_service: film_service_dependency,
-    actor_id: Annotated[int, "Actor ID"] = Query(..., description="Get films by actor ID"),
+    actor_id: Annotated[int, "Actor ID"] = Query(
+        ..., description="Get films by actor ID"
+    ),
     response: Response = None,
 ) -> JsonError[str] | JsonData[FilmByActorID]:
     """
@@ -103,4 +98,3 @@ async def get_films_by_actor_id(
         return JsonError(error={"message": f"No films found for actor_id={actor_id}"})
 
     return JsonData(data=[film_by_actor_id])
-

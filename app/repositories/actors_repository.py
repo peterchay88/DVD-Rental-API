@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from fastapi import Depends
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -7,14 +9,10 @@ from app.models.actor_table import ActorTable
 
 
 class ActorsRepository:
-
     def __init__(self, db: AsyncSession):
         self.db = db
 
-    async def get_all_actors(
-            self,
-            limit: int = None
-    ) -> list[ActorTable] | None:
+    async def get_all_actors(self, limit: int | None = None) -> list[ActorTable] | None:
         """
         Retrieve all actors from the database.
 
@@ -35,11 +33,7 @@ class ActorsRepository:
 
         return actors
 
-
-    async def get_actor_by_id(
-            self,
-            actor_id: int
-    ) -> ActorTable | None:
+    async def get_actor_by_id(self, actor_id: int) -> ActorTable | None:
         """
         Retrieve an actor by their ID.
 
