@@ -5,5 +5,5 @@ from app.models.film_table import FilmTable
 __all__ = [
     "ActorTable",
     "FilmActorTable",
-    "FilmTable"
+    "FilmTable",
 ]

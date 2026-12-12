@@ -40,7 +40,7 @@ async def get_actors(
 async def get_actor_by_id(
     actor_id: int,
     actor_repo: actor_repository_dependency,
-    response: Response
+    response: Response,
 ) -> JsonError[str] | JsonData[ActorRead]:
     """
     Endpoint to retrieve an actor by their ID.

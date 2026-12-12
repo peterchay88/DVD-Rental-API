@@ -7,5 +7,5 @@ from app.schemas.films_by_actor_id import (
 __all__ = [
     "FilmByActorID",
     "FilmByActorIDMovie",
-    "FilmRead"
+    "FilmRead",
 ]

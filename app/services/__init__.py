@@ -5,5 +5,5 @@ from app.services.film_service import (
 
 __all__ = [
     "FilmService",
-    "get_film_service"
+    "get_film_service",
 ]
